@@ -1,6 +1,7 @@
 * {
   box-sizing: border-box;
   margin: 0;
+  padding: 0;
 }
 
 :root {
@@ -31,6 +32,18 @@
 
   /* Red */
   --red-500: #ee5454;
+  /* =========================
+     Font Family
+     ========================= */
+
+  --text-1: 500 88px/1 "Rubik", sans-serif;
+  --text-2-md: 800 40px/1 "Rubik", sans-serif;
+  --text-2-light: 300 40px/1 "Rubik", sans-serif;
+  --text-3: 500 20px/1.2 "Rubik", sans-serif;
+  --text-4: 500 18px/1 "Rubik", sans-serif;
+  --text-5-md: 500 14px/1.5 "Rubik", sans-serif;
+  --text-5-regular: 400 14px/1.5 "Rubik", sans-serif;
+  --text-6: italic 400 20px/1.5 "Rubik", sans-serif;
 }
 
 body {
@@ -38,6 +51,8 @@ body {
   background-color: var(--grey-50);
   min-height: 100vh;
   z-index: 1;
+
+  flex-direction: column;
 }
 
 body.dark {
@@ -47,28 +62,69 @@ body::before {
   content: "";
   position: fixed;
   inset: 0;
-  background: url("/img/pattern-background-desktop-light.svg") no-repeat top
-    center / cover;
+  background: url("/assets/images/pattern-background-desktop-light.svg")
+    no-repeat top center / cover;
   z-index: -1;
 }
+body.dark::before {
+  background: url("/assets/images/pattern-background-desktop-dark.svg")
+    no-repeat top center / cover;
+}
+main {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 24px;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+.access-icon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 167px;
+  height: 40px;
+}
 
+.access-icon img {
+  width: auto;
+  height: 100%;
+  display: block;
+}
+
+.access-title {
+  font: var(--text-4);
+}
+
+body.dark .access-title {
+  color: white;
+}
 .theme-toggle {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 16px;
+  gap: 8px;
+  height: 20px;
+  /* padding: 16px; */
 }
 
 .icon {
   font-size: 18px;
   color: #6b7280;
+  height: 100%;
 }
 
 /* Switch */
 .switch {
   position: relative;
-  width: 44px;
-  height: 24px;
+  width: 32px;
+  height: 20px;
 }
 
 .switch input {
@@ -89,8 +145,8 @@ body::before {
 .slider::before {
   content: "";
   position: absolute;
-  height: 18px;
-  width: 18px;
+  height: 14px;
+  width: 14px;
   left: 3px;
   top: 3px;
   background-color: white;
@@ -98,11 +154,18 @@ body::before {
   transition: transform 0.2s ease;
 }
 
+/* Checked state */
+.switch input:checked + .slider::before {
+  transform: translateX(12px);
+}
+
 .img-sun {
   content: url("/img/icon-sun-dark.svg");
+  height: 100%;
 }
 .img-moon {
   content: url("/img/icon-moon-dark.svg");
+  height: 100%;
 }
 
 .img-sun.dark {
@@ -115,23 +178,187 @@ body::before {
   content: url("/img/icon-sun-light.svg");
 }
 
-/* Checked state */
-.switch input:checked + .slider::before {
-  transform: translateX(20px);
+.quiz-con {
+  /* background-color: #306aff; */
+  height: 740px;
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex-direction: column;
+  gap: 40px;
 }
 
-.head {
-  display: flex;
-  justify-content: space-between;
+.quiz-con .sec1 {
+  width: 100%;
+  background-color: transparent;
 }
-.access-icon {
+.start-con1 {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.start-con1 span.a {
+  color: var(--blue-900);
+  font:
+    300 28px/1 "Rubik",
+    sans-serif;
+}
+.start-con1 span.b {
+  font:
+    800 28px/1 "Rubik",
+    sans-serif;
+
+  color: var(--blue-900);
+}
+
+body.dark .start-con1 span {
+  color: white;
+}
+.start-con1 p {
+  color: var(--grey-500);
+  font: var(--text-5-md);
+}
+
+.start-con1.quiz {
+  display: none;
+}
+.startquiz.quiz {
+  display: none;
+}
+body.dark .start-con1 p {
+  color: var(--blue-300);
+}
+.quiz-con .sec2 {
+  width: 100%;
+  height: 50%;
+}
+
+ul.startquiz {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  justify-content: center;
+}
+ul.startquiz li {
+  text-decoration: none;
+  list-style: none;
+  padding: 2px;
+  gap: 11px;
+  background-color: white;
+  border-radius: 16px;
   display: flex;
   align-items: center;
-  width: 30px;
+  padding: 16px;
+  font: var(--text-4);
+  height: 72px;
+}
+body.dark ul.startquiz li {
+  background-color: var(--blue-850);
+  color: white;
+}
+ul.startquiz li img {
+  width: 28px;
+  height: 28px;
 }
 
-.access-icon img {
-  width: 30px;
-  height: 30px;
-  display: block;
+@media (min-width: 340px) {
+  .start-con1 span.a {
+    font: var(--text-2-light);
+    color: var(--blue-900);
+  }
+  .start-con1 span.b {
+    font: var(--text-2-md);
+    color: var(--blue-900);
+  }
+}
+@media (min-width: 700px) {
+  :root {
+    --text-1: 500 144px/1 "Rubik", sans-serif;
+    --text-2-md: 800 64px/1 "Rubik", sans-serif;
+    --text-2-light: 300 64px/1 "Rubik", sans-serif;
+    --text-3: 500 36px/1.2 "Rubik", sans-serif;
+    --text-4: 500 28px/1 "Rubik", sans-serif;
+    --text-5-md: 500 24px/1.5 "Rubik", sans-serif;
+    --text-5-regular: 400 24px/1.5 "Rubik", sans-serif;
+    --text-6: italic 400 20px/1.5 "Rubik", sans-serif;
+  }
+  main {
+    padding: 40px 64px;
+    gap: 49px;
+  }
+  .head {
+    width: 640px;
+  }
+  .access-icon {
+    width: 253px;
+    height: 56px;
+  }
+  .theme-toggle {
+    height: 24px;
+  }
+  .switch {
+    width: 48px;
+    height: 28px;
+  }
+  .slider::before {
+    height: 22px;
+    width: 22px;
+    left: 3px;
+    top: 3px;
+  }
+  .switch input:checked + .slider::before {
+    transform: translateX(20px);
+  }
+  .start-con1 p {
+    font: var(--text-6);
+  }
+  .quiz-con {
+    width: 640px;
+    height: 900px;
+    gap: 64px;
+  }
+  .quiz-con .sec1,
+  .quiz-con .sec2 {
+    width: 100%;
+    height: auto;
+  }
+  ul.startquiz {
+    gap: 24px;
+  }
+  ul.startquiz li {
+    height: 88px;
+    gap: 14px;
+  }
+  ul.startquiz li img {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+@media (min-width: 1200px) {
+  main {
+    gap: 85px;
+  }
+  .head {
+    width: 1157px;
+  }
+  .quiz-con {
+    width: 1160px;
+    height: 660px;
+    flex-direction: row;
+  }
+  .access-icon {
+    width: 253px;
+    height: 56px;
+  }
+  .quiz-con .sec1 {
+    width: 50%;
+    height: 100%;
+  }
+  .quiz-con .sec2 {
+    width: 50%;
+    height: 100%;
+  }
 }
