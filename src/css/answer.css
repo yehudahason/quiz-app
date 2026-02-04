@@ -42,10 +42,13 @@ body.dark .option {
 
 .value {
   font: var(--text-4);
-  color: var(--grey900);
+  color: var(--blue-900);
   letter-spacing: 0.2px;
 }
 
+body.dark .value {
+  color: var(--grey-50);
+}
 .submit {
   width: 100%;
   border: 0;
@@ -75,10 +78,62 @@ input[type="radio"] {
   display: none;
 }
 input[type="radio"]:checked + label.option {
-  outline: 2px solid rgba(200, 139, 255, 0.9);
-  background: rgba(200, 139, 255, 0.12);
+  outline: 2px solid var(--purple-600);
+  /* background: rgba(200, 139, 255, 0.12); */
+}
+input[type="radio"]:checked + label.option.wrong {
+  outline: 2px solid var(--red-500);
+  /* background: rgba(200, 139, 255, 0.12); */
+}
+input[type="radio"]:checked + label.option.wrong .badge {
+  background-color: var(--red-500);
+  /* background: rgba(200, 139, 255, 0.12); */
+}
+input[type="radio"]:checked + label.option.correct {
+  outline: 2px solid var(--green-500);
+  /* background: rgba(200, 139, 255, 0.12); */
 }
 
+input[type="radio"]:checked + label .badge {
+  background-color: var(--purple-600);
+  color: white;
+}
+input[type="radio"]:checked + label.option.correct .badge {
+  background-color: var(--green-500);
+  color: white;
+}
+
+label.option.correct .badge {
+  background-color: var(--green-500);
+  color: white;
+}
+.option.correct {
+  outline: 2px solid var(--green-500);
+}
+
+.option.correct img {
+  content: url(/assets/images/icon-correct.svg);
+  visibility: visible;
+}
+
+.option.wrong img {
+  content: url(/assets/images/icon-error.svg);
+  visibility: visible;
+}
+
+.value {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 8px;
+}
+
+.value img {
+  visibility: hidden;
+  height: 36px;
+  width: 36px;
+}
 .msg {
   margin-top: 16px;
   display: flex;
@@ -95,7 +150,7 @@ input[type="radio"]:checked + label.option {
 @media (min-width: 700px) {
   .submit {
     margin-top: 16px;
-    height: 92px;
+    height: 88px;
   }
   .badge {
     height: 56px;
@@ -114,8 +169,8 @@ input[type="radio"]:checked + label.option {
 }
 
 @media (min-width: 1200px) {
-  .option {
+  /* .option {
     height: 103px;
     padding: 38px;
-  }
+  } */
 }

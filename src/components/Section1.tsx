@@ -1,16 +1,14 @@
-import type { Question, Quiz, QuizData } from "../types/quiz";
+import type { Question } from "../types/quiz";
 
 type Props = {
   game: string;
   endGame: boolean;
-  data: QuizData;
-  row: Quiz;
   questions: Question[];
   count: number;
 };
 const subject = ["HTML", "CSS", "JavaScript", "Accessibility"];
 
-const Section1 = ({ game, endGame, data, row, questions, count }: Props) => {
+const Section1 = ({ game, endGame, questions, count }: Props) => {
   return (
     <>
       {!endGame &&
@@ -21,7 +19,10 @@ const Section1 = ({ game, endGame, data, row, questions, count }: Props) => {
               <h2>{questions[count]?.question}</h2>
             </div>
             <div className="bar">
-              <div className="progress"></div>
+              <div
+                className="progress"
+                style={{ width: `${count * 10}%` }}
+              ></div>
             </div>
           </div>
         ) : (

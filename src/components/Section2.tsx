@@ -13,6 +13,12 @@ type Props = {
   setTotal: React.Dispatch<React.SetStateAction<number>>;
 };
 
+import { useOutletContext } from "react-router-dom";
+
+type OutletCtx = {
+  setImg: React.Dispatch<React.SetStateAction<object | undefined>>;
+};
+
 const subject = ["HTML", "CSS", "JavaScript", "Accessibility"];
 import { useEffect } from "react";
 import type { Question, Quiz, QuizData } from "../types/quiz";
@@ -33,16 +39,21 @@ const Section2 = ({
   total,
   setTotal,
 }: Props) => {
-  function handleSelected(value: string) {
-    setGame(value);
-    // setEndGame(true);
+  const { setImg } = useOutletContext<OutletCtx>();
+  function handleSelected(value: string | undefined) {
+    if (value) {
+      setGame(value);
+    }
   }
-
+  function reload() {
+    location.reload();
+  }
   useEffect(() => {
     if (game) {
       const { quizzes } = data;
       const quiz = quizzes.find((q) => q.title === game) as Quiz;
       setRow(quiz);
+      setImg({ icon: quiz?.icon, title: quiz?.title });
     }
     // if (row) console.log(row.questions);
   }, [game, row]);
@@ -50,23 +61,12 @@ const Section2 = ({
     <>
       {!game && (
         <ul className="startquiz">
-          <li onClick={() => handleSelected("HTML")}>
-            <img src={baseurl + "/assets/images/icon-html.svg"} alt="" /> HTML
-          </li>
-          <li onClick={() => handleSelected("CSS")}>
-            <img src={baseurl + "/assets/images/icon-css.svg"} alt="" /> CSS
-          </li>
-          <li onClick={() => handleSelected("JavaScript")}>
-            <img src={baseurl + "/assets/images/icon-js.svg"} alt="" />
-            JavaScript
-          </li>
-          <li onClick={() => handleSelected("Accessibility")}>
-            <img
-              src={baseurl + "/assets/images/icon-accessibility.svg"}
-              alt=""
-            />
-            Accessibility
-          </li>
+          {data.quizzes.map((opt) => (
+            <li key={opt.title} onClick={() => handleSelected(opt.title)}>
+              <img src={baseurl + opt.icon} alt={opt.title} />
+              {opt.title}
+            </li>
+          ))}
         </ul>
       )}
 
@@ -80,17 +80,17 @@ const Section2 = ({
             <span className="total">{total}</span>
             <span className="out">Out of 10</span>
           </div>
-          <button className="restart-btn">Play Again</button>
+          <button className="restart-btn" onClick={reload}>
+            Play Again
+          </button>
         </div>
       ) : (
         subject.includes(game) && (
           <Answer
-            val={game}
             questions={questions}
             count={count}
             setCount={setCount}
             setEndGame={setEndGame}
-            total={total}
             setTotal={setTotal}
           />
         )

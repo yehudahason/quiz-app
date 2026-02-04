@@ -1,101 +1,129 @@
 import { useEffect, useState } from "react";
 import "../css/answer.css";
-import { type Question, type Quiz } from "../types/quiz";
+import { type Question } from "../types/quiz";
+
 const baseurl = import.meta.env.BASE_URL;
 
 type Props = {
-  val: string;
   questions: Question[];
   setCount: React.Dispatch<React.SetStateAction<number>>;
   count: number;
   setEndGame: React.Dispatch<React.SetStateAction<boolean>>;
   setTotal: React.Dispatch<React.SetStateAction<number>>;
-  total: number;
 };
 
 const Answer = ({
-  val,
   questions,
   setCount,
   count,
   setEndGame,
-  total,
   setTotal,
 }: Props) => {
   const [selected, setSelected] = useState<number | null>(null);
+  const [error, setError] = useState({ display: "none" });
+  const [correct, setCorrect] = useState<number | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+  const [locked, setLocked] = useState(false);
 
-  function handleSubmit() {
-    if (selected === null) return;
-    if (questions[count]?.answer === questions[count]?.options[selected])
-      setTotal((t) => t + 1);
-    setCount((c) => c + 1);
+  function handleCorrect(answer: string, options: string[]) {
+    const idx = options.indexOf(answer);
+    setCorrect(idx >= 0 ? idx : null);
   }
+  function handleSubmit() {
+    if (locked) return;
 
-  useEffect(() => {
-    if (count === 10) {
-      setEndGame(true);
+    if (selected === null) {
+      setError({ display: "flex" });
+      return;
     }
+
+    const q = questions[count];
+    if (!q) return;
+
+    setError({ display: "none" });
+    setSubmitted(true);
+    const isLast = count + 1 === questions.length;
+
+    // ✅ Correct
+    if (q.answer === q.options[selected]) {
+      setTotal((t) => t + 1);
+      handleCorrect(q.answer, q.options);
+      setLocked(true);
+      if (isLast) {
+        setEndGame(true);
+        return;
+      }
+
+      setTimeout(() => {
+        setCount((c) => c + 1);
+        setSubmitted(false);
+        setLocked(false);
+        return;
+      }, 2000);
+    } else {
+      // ❌ Wrong
+      setLocked(true);
+      setSubmitted(true);
+      handleCorrect(q.answer, q.options);
+
+      setTimeout(() => {
+        if (isLast) {
+          setLocked(false);
+          setEndGame(true);
+          return;
+        }
+
+        setCount((c) => c + 1);
+        setLocked(false);
+        setSubmitted(false);
+      }, 2000);
+    }
+  }
+  useEffect(() => {
     setSelected(null);
-  }, [count, total]);
+    setCorrect(null);
+    setLocked(false);
+  }, [count]);
+
   return (
     <>
       <div className="card">
-        <input
-          id="optA"
-          type="radio"
-          name="ratio"
-          value={0}
-          checked={selected === 0}
-          onChange={(e) => setSelected(Number(e.target.value))}
-        />
-        <label className="option" htmlFor="optA">
-          <div className="badge">A</div>
-          <div className="value">{questions[count]?.options[0]}</div>
-        </label>
+        {questions[count]?.options.map((opt, index) => (
+          <div key={index}>
+            <input
+              id={`opt${index}`}
+              type="radio"
+              name="ratio"
+              value={index}
+              checked={selected === index}
+              disabled={locked}
+              onChange={(e) => setSelected(Number(e.target.value))}
+            />
 
-        <input
-          id="optB"
-          type="radio"
-          name="ratio"
-          value={1}
-          checked={selected === 1}
-          onChange={(e) => setSelected(Number(e.target.value))}
-        />
-        <label className="option" htmlFor="optB">
-          <div className="badge">B</div>
-          <div className="value">{questions[count]?.options[1]}</div>
-        </label>
+            <label
+              htmlFor={`opt${index}`}
+              className={`option
+    ${submitted && correct === index ? "correct" : ""}
+    ${submitted && selected === index && correct !== index ? "wrong" : ""}
+  `}
+              style={{ pointerEvents: locked ? "none" : "auto" }}
+            >
+              <div className="badge">{String.fromCharCode(65 + index)}</div>
+              <div className="value">
+                <span>{opt}</span>
+                <span>
+                  <img />
+                </span>
+              </div>
+            </label>
+          </div>
+        ))}
 
-        <input
-          id="optC"
-          type="radio"
-          name="ratio"
-          value={2}
-          checked={selected === 2}
-          onChange={(e) => setSelected(Number(e.target.value))}
-        />
-        <label className="option" htmlFor="optC">
-          <div className="badge">C</div>
-          <div className="value">{questions[count]?.options[2]}</div>
-        </label>
-
-        <input
-          id="optD"
-          type="radio"
-          name="ratio"
-          value={3}
-          checked={selected === 3}
-          onChange={(e) => setSelected(Number(e.target.value))}
-        />
-        <label className="option" htmlFor="optD">
-          <div className="badge">D</div>
-          <div className="value">{questions[count]?.options[3]}</div>
-        </label>
-
-        <button className="submit" onClick={handleSubmit}>
+        <button className="submit" onClick={handleSubmit} disabled={locked}>
           Submit Answer
         </button>
-        <span className="msg">
+
+        <span className="msg" style={error}>
           <img src={baseurl + "/assets/images/icon-error.svg"} alt="" />
           Pleae select an answer
         </span>
