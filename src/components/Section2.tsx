@@ -60,9 +60,18 @@ const Section2 = ({
   return (
     <>
       {!game && (
-        <ul className="startquiz">
+        <ul className="startquiz" aria-label="Start Quiz">
           {data.quizzes.map((opt) => (
-            <li key={opt.title} onClick={() => handleSelected(opt.title)}>
+            <li
+              key={opt.title}
+              onClick={() => handleSelected(opt.title)}
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  handleSelected(opt.title);
+                }
+              }}
+            >
               <img src={baseurl + opt.icon} alt={opt.title} />
               {opt.title}
             </li>
