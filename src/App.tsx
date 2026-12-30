@@ -1,24 +1,15 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import "./App.css";
 import Home from "./pages/Home";
-import NotFound from "./pages/notFound";
-import Layout from "./Layout";
+import NotFound from "./pages/NotFound";
+import "./styles/app.css";
 
-function App() {
-  const base = import.meta.env.BASE_URL;
-
+export default function App() {
   return (
-    <>
-      <BrowserRouter basename={base}>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route path="/" element={<Home />} />
-            <Route path="*" element={<NotFound />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
-
-export default App;

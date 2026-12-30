@@ -1,0 +1,48 @@
+.attribution {
+  font-size: .9rem;
+  text-align: center;
+  padding: 1rem;
+  color: #86613b;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.attribution a {
+  margin: 0 .25rem;
+  text-decoration: underline;
+  font-weight: 500;
+  color: #b83c12;
+}
+
+.attribution a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.separator {
+  margin: 0 .5rem;
+}
+
+.year {
+  margin-left: .5rem;
+  font-weight: 600;
+  display: inline-block;
+  color: #b83c12;
+  animation: flicker 1s step-end 3;
+}
+
+@keyframes flicker {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: .95;
+  }
+}
+
+body.dark .attribution {
+  color: #deb887;
+}
+
+body.dark .attribution a,
+body.dark .year {
+  color: #ffb080;
+}

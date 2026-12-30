@@ -1,146 +1,89 @@
-import { useEffect, useRef, useState } from "react";
-import "../css/answer.css";
-import { type Question } from "../types/quiz";
-
-const baseurl = import.meta.env.BASE_URL;
+import type { FormEvent } from "react";
+import type { Question } from "../types/quiz";
+import { assetUrl } from "../utils/assets";
+import "../styles/answers.css";
 
 type Props = {
-  questions: Question[];
-  setCount: React.Dispatch<React.SetStateAction<number>>;
-  count: number;
-  setEndGame: React.Dispatch<React.SetStateAction<boolean>>;
-  setTotal: React.Dispatch<React.SetStateAction<number>>;
+  question: Question;
+  selected: number | null;
+  submitted: boolean;
+  error: boolean;
+  isLast: boolean;
+  onSelect: (index: number) => void;
+  onSubmit: () => void;
 };
 
-const Answer = ({
-  questions,
-  setCount,
-  count,
-  setEndGame,
-  setTotal,
-}: Props) => {
-  const [selected, setSelected] = useState<number | null>(null);
-  const [error, setError] = useState({ display: "none" });
-  const [correct, setCorrect] = useState<number | null>(null);
-  const [submitted, setSubmitted] = useState(false);
-  const [locked, setLocked] = useState(false);
-  const ULref = useRef<HTMLUListElement>(null);
+export default function Answer({ question, selected, submitted, error, isLast, onSelect, onSubmit }: Props) {
+  const correct = question.options.indexOf(question.answer);
+  const feedback = submitted
+    ? selected === correct
+      ? "Correct!"
+      : `Incorrect. The correct answer is ${question.answer}.`
+    : "";
 
-  function handleCorrect(answer: string, options: string[]) {
-    const idx = options.indexOf(answer);
-    setCorrect(idx >= 0 ? idx : null);
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    onSubmit();
   }
-  function handleSubmit() {
-    if (locked) return;
-
-    if (selected === null) {
-      setError({ display: "flex" });
-      return;
-    }
-
-    const q = questions[count];
-    if (!q) return;
-
-    setError({ display: "none" });
-    setSubmitted(true);
-    const isLast = count + 1 === questions.length;
-
-    // ✅ Correct
-    if (q.answer === q.options[selected]) {
-      setTotal((t) => t + 1);
-      handleCorrect(q.answer, q.options);
-      setLocked(true);
-      if (isLast) {
-        setEndGame(true);
-        return;
-      }
-
-      setTimeout(() => {
-        setCount((c) => c + 1);
-        setSubmitted(false);
-        setLocked(false);
-        return;
-      }, 2000);
-    } else {
-      // ❌ Wrong
-      setLocked(true);
-      setSubmitted(true);
-      handleCorrect(q.answer, q.options);
-
-      setTimeout(() => {
-        if (isLast) {
-          setLocked(false);
-          setEndGame(true);
-          return;
-        }
-
-        setCount((c) => c + 1);
-        setLocked(false);
-        setSubmitted(false);
-      }, 2000);
-    }
-  }
-  useEffect(() => {
-    setSelected(null);
-    setCorrect(null);
-    setLocked(false);
-    ULref.current?.focus();
-  }, [count]);
 
   return (
-    <>
-      <ul className="card" aria-label="Quiz" ref={ULref} tabIndex={-1}>
-        {questions[count]?.options.map((opt, index) => (
-          <li key={index}>
-            <input
-              id={`opt${index}`}
-              type="radio"
-              name="ratio"
-              value={index}
-              checked={selected === index}
-              disabled={locked}
-              onChange={(e) => setSelected(Number(e.target.value))}
-            />
+    <form className="card" onSubmit={handleSubmit}>
+      <fieldset
+        className="answer-group"
+        aria-labelledby="question-heading"
+        aria-describedby={error ? "answer-error" : undefined}
+        disabled={submitted}
+      >
+        <legend className="sr-only">Choose one answer</legend>
+        {question.options.map((option, index) => {
+          const isCorrect = submitted && correct === index;
+          const isWrong = submitted && selected === index && correct !== index;
 
-            <label
-              htmlFor={`opt${index}`}
-              className={`option
-    ${submitted && correct === index ? "correct" : ""}
-    ${submitted && selected === index && correct !== index ? "wrong" : ""}
-  `}
-              style={{ pointerEvents: locked ? "none" : "auto" }}
-              tabIndex={locked ? -1 : 0}
-              onKeyDown={(e) => {
-                if (locked) return;
-
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault(); // stop page scroll on Space
-                  setSelected(index);
-                }
-              }}
-            >
-              <div className="badge">{String.fromCharCode(65 + index)}</div>
-              <div className="value">
-                <span>{opt}</span>
-                <span>
-                  <img />
+          return (
+            <div className="answer-choice" key={index}>
+              <input
+                className="answer-input sr-only"
+                id={`option-${index}`}
+                type="radio"
+                name="answer"
+                value={index}
+                checked={selected === index}
+                onChange={() => onSelect(index)}
+              />
+              <label
+                htmlFor={`option-${index}`}
+                className={`option${isCorrect ? " correct" : ""}${isWrong ? " wrong" : ""}`}
+              >
+                <span className="badge" aria-hidden="true">{String.fromCharCode(65 + index)}</span>
+                <span className="value">
+                  <span className="option-text">{option}</span>
+                  <span className="answer-icon-slot">
+                    {(isCorrect || isWrong) && (
+                      <img
+                        className="answer-icon"
+                        src={assetUrl(`assets/images/icon-${isCorrect ? "correct" : "incorrect"}.svg`)}
+                        alt={isCorrect ? "Correct answer" : "Incorrect answer"}
+                      />
+                    )}
+                  </span>
                 </span>
-              </div>
-            </label>
-          </li>
-        ))}
-
-        <button className="submit" onClick={handleSubmit} disabled={locked}>
-          Submit Answer
-        </button>
-
-        <span className="msg" style={error}>
-          <img src={baseurl + "/assets/images/icon-error.svg"} alt="" />
-          Pleae select an answer
-        </span>
-      </ul>
-    </>
+              </label>
+            </div>
+          );
+        })}
+      </fieldset>
+      <p className="sr-only" role="status">{feedback}</p>
+      <button className="submit" type="submit">
+        {submitted ? (isLast ? "Show Results" : "Next Question") : "Submit Answer"}
+      </button>
+      <p className="msg" id="answer-error" role="alert">
+        {error && (
+          <>
+            <img src={assetUrl("assets/images/icon-error.svg")} alt="" />
+            Please select an answer
+          </>
+        )}
+      </p>
+    </form>
   );
-};
-
-export default Answer;
+}
